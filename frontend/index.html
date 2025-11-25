@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Scanner</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Network Scanner</h1>
+            <p>Discover devices connected to your network</p>
+        </header>
+
+        <div class="controls">
+            <input type="text" id="ipRange" placeholder="Leave empty to auto-detect network">
+            <button id="scanBtn" onclick="startScan()">Scan Network</button>
+        </div>
+
+        <div id="loading" class="hidden">
+            <div class="scanning-animation">
+                <div class="radar"></div>
+                <p>Scanning network... Please wait.</p>
+            </div>
+        </div>
+
+        <div id="results" class="hidden">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Total Devices</h3>
+                    <p id="totalDevices">0</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="vendorChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>MAC Address</th>
+                            <th>Hostname</th>
+                            <th>Vendor</th>
+                            <th>Type</th>
+                            <th>OS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deviceList">
+                        <!-- Devices will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
