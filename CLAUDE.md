@@ -29,6 +29,15 @@ Env vars: `SCANNER_HOST` (default `127.0.0.1`), `SCANNER_PORT`, `SCANNER_RELOAD=
 
 **Frontend (`frontend/`)**: plain HTML/CSS/ES modules, no build step, no CDN. `app.js` holds state and rendering (rAF-batched), `js/api.js` (typed `ApiError` kinds, SSE over `fetch` so 409/422 messages survive), `js/util.js` (`h()` DOM builder, icons), `js/donut.js` (SVG donut, stable colour per device type). `ui/` holds Button, Toggle and Switch **copied from `ui_library`**: `xu-tokens.css` and `xu-components.css` are verbatim extracts, `xu-utilities.css` is hand-written plain CSS replacing the Tailwind `xu:` classes and declares the cascade layer order (link it first), `xu.js` reproduces behaviour (`XU.setLoading`, `data-xu-toggle`). Keep app styles out of bare `button`/`input` selectors: unlayered rules beat the layered component CSS. Re-sync the copies from `ui_library` by hand if the originals change.
 
+## Deployment (GitHub Pages demo)
+
+**Live demo: https://xcal1burgtr.github.io/network_scanner/** (sample data only; the real scanner cannot run on Pages).
+- Pages is static hosting, and a hosted page cannot scan a visitor's LAN, so `.github/workflows/pages.yml` publishes only `frontend/` and the app runs in **demo mode**: `frontend/js/demo.js` answers `api()`/`streamScan()` from invented in-browser data (scan 1 = baseline; scan 2 = one device leaves, one joins). Demo is on when the host ends in `.github.io`, or locally with `http://localhost:8000/?demo`.
+- When you add or change an API endpoint or event shape, mirror it in `demo.js` or the demo breaks. Demo data must stay obviously fake (no real MACs, hostnames or subnets; this repo is **public**).
+- Frontend URLs must stay relative (no leading `/` in `<link>`/`<script>`), because Pages serves the site from `/network_scanner/`. API paths like `/api/...` are fine since demo mode never fetches them.
+- Deploys happen on push to `master` (the workflow's trigger; `github-pages` environment is limited to the default branch). Develop on `dev`, then fast-forward `master` from `dev` and push, the same convention as `ui_library`.
+- The cross-repo status table (which repos are deployed, and where) lives in the workspace `CLAUDE.md` one folder up; update it when deploy status changes.
+
 ## Open items
 
 `TODO.md` lists what was never verified in a browser, known limitations and unbuilt ideas. Read it before starting new work and keep it current.

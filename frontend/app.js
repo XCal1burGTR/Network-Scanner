@@ -1,6 +1,7 @@
 import { h, icon, fmtAgo, fmtDateTime, ipKey, displayName, debounce, copyText } from './js/util.js';
 import { renderDonut } from './js/donut.js';
 import { api, streamScan, ApiError } from './js/api.js';
+import { DEMO } from './js/demo.js';
 
 const $ = (id) => document.getElementById(id);
 const AUTO_REFRESH_MS = 30000;
@@ -545,4 +546,9 @@ window.addEventListener('online', () => removeBanner('error'));
 
 /* ------------------------------------------------------------------------------------------------ start */
 $('ipRange').value = localStorage.getItem('ns-range') || '';
+if (DEMO) {
+    // Static hosting has no scanner behind it, so say so up front and hide what needs a server.
+    document.querySelectorAll('[data-export]').forEach((b) => b.classList.add('hidden'));
+    banner('demo', 'info', 'Demo with sample data. This page cannot scan your network. To scan your real LAN, run the app on your own computer (see the README on GitHub).');
+}
 loadHistory().then(render);

@@ -1,15 +1,24 @@
+import { DEMO, demoApi, demoStream } from './demo.js';
+
 export class ApiError extends Error {
     constructor(kind, message, status) { super(message); this.kind = kind; this.status = status; }
 }
 
+const kindOf = (status) => ({ 409: 'busy', 422: 'validation', 429: 'busy', 404: 'notFound', 403: 'forbidden', 415: 'forbidden' }[status] || (status >= 500 ? 'server' : 'http'));
+
 async function toError(resp) {
     let detail = resp.statusText;
     try { detail = (await resp.json()).detail || detail; } catch { /* body was not JSON */ }
-    const kind = { 409: 'busy', 422: 'validation', 429: 'busy', 404: 'notFound', 403: 'forbidden', 415: 'forbidden' }[resp.status] || (resp.status >= 500 ? 'server' : 'http');
-    return new ApiError(kind, typeof detail === 'string' ? detail : 'Request failed.', resp.status);
+    return new ApiError(kindOf(resp.status), typeof detail === 'string' ? detail : 'Request failed.', resp.status);
 }
 
+// Demo mode (static GitHub Pages site): answer from the in-browser sample data instead of a server.
+const demoError = (e) => (e.demoStatus ? new ApiError(kindOf(e.demoStatus), e.message, e.demoStatus) : e);
+
 export async function api(path, { method = 'GET', body, signal } = {}) {
+    if (DEMO) {
+        try { return await demoApi(path, { method, body }); } catch (e) { throw demoError(e); }
+    }
     let resp;
     try {
         resp = await fetch(path, {
@@ -28,6 +37,9 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
 
 // Reads the Server-Sent-Events scan with fetch (not EventSource) so HTTP errors such as 409/422 keep their message.
 export async function streamScan(range, onEvent, signal) {
+    if (DEMO) {
+        try { return await demoStream(range, onEvent, signal); } catch (e) { throw demoError(e); }
+    }
     let resp;
     try {
         resp = await fetch('/api/scan/stream' + (range ? `?ip_range=${encodeURIComponent(range)}` : ''), { signal, cache: 'no-store' });

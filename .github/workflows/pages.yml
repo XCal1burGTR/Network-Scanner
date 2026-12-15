@@ -1,0 +1,33 @@
+name: Deploy demo to GitHub Pages
+
+# GitHub Pages is static hosting, so only frontend/ is published, and it runs in demo mode (sample data, see
+# frontend/js/demo.js). The real scanner needs the Python backend and has to run on your own machine.
+# Live at: https://xcal1burgtr.github.io/network_scanner/
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend
+      - id: deployment
+        uses: actions/deploy-pages@v4
