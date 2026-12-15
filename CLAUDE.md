@@ -4,17 +4,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-No `requirements.txt` is committed. The code imports `fastapi`, `uvicorn`, `scapy` and `mac_vendor_lookup`; install those into a venv yourself.
+Runtime deps are in `requirements.txt`; `requirements-dev.txt` adds pytest and httpx. Install into a venv.
 
 ```powershell
-python -m venv venv; .\venv\Scripts\activate
-python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload   # run from the repo root, not from backend/
+python -m venv venv; .\venv\Scripts\activate; pip install -r requirements-dev.txt
+python -m backend            # serves http://localhost:8000 on 127.0.0.1 (run from the repo root)
+python -m pytest -q          # 53 tests, no network needed
+node --check frontend/app.js # quick syntax check for each frontend JS file (no bundler, no linter)
 ```
 
-Open http://localhost:8000. There are no tests and no linter. Scapy ARP/ICMP scanning needs Administrator/root (and Npcap on Windows).
+Env vars: `SCANNER_HOST` (default `127.0.0.1`), `SCANNER_PORT`, `SCANNER_RELOAD=1`, `SCANNER_ALLOWED_HOSTS` (extra Host names; needed if you bind beyond localhost), `SCANNER_DB` (SQLite path, default `data/scanner.db`, gitignored), `SCANNER_USE_PCAP=1|0` (force or forbid Scapy). There is no auto-reload by default: restart the server after backend edits. Frontend files are served `no-cache`, so a normal refresh picks them up.
 
 ## Architecture
 
-- `backend/main.py` is the whole HTTP layer: one endpoint `GET /api/scan?ip_range=` returning `{devices, count}`, plus a static mount of `frontend/` at `/`. Because of that mount, the frontend is served by the same FastAPI process (no separate dev server). The module is imported as `backend.main`, so always launch from the repo root.
-- `backend/scanner.py` holds `NetworkScanner`. `scan()` does an ARP sweep (`srp`) of the range, then `scan_device_details()` enriches each host (hostname, vendor via `mac_vendor_lookup`, TTL from ICMP, a few TCP port probes). Device type and OS are heuristics derived from TTL, vendor and open ports (`get_os_from_ttl`, `get_device_type`); change those two functions to tune the classification.
-- `frontend/` is plain HTML/CSS/JS (Chart.js doughnut of device types); `app.js` calls `/api/scan` with a relative URL.
+**Discovery without admin rights.** `netinfo.pcap_usable()` returns false when Npcap is installed in "Administrators only" mode and the process is not elevated (Scapy would then pop a UAC prompt for `NpcapHelper.exe` on every scan). In that case `NetworkScanner.discover()` never imports Scapy and uses a 64-thread ping sweep plus the OS `arp -a` table. With Npcap in normal mode, or when elevated, it uses a Scapy ARP sweep. Do not change Npcap or Windows settings from code.
+
+**Backend (`backend/`)**
+- `main.py`: the whole HTTP layer. TrustedHost middleware (DNS-rebinding guard), GZip, no-cache for static files. Endpoints: `GET /api/info`, `/api/devices` (history), `/api/scan/stream` (SSE: start, device, discovered, update, done, summary, error), `/api/scan` (blocking), `PATCH`/`DELETE /api/devices/{mac}`, `GET /api/ports` (about 125 well-known ports, two passes because routers drop SYN floods), `/api/ping`, `POST /api/wol`, `/api/export?format=csv|json`. Static mount of `frontend/` at `/`.
+- `security.py`: input rules. Scan ranges must be private, not loopback/link-local/multicast, and at least a /22. Probes only target private IPs. All writes need `Content-Type: application/json` (415) and a same-origin `Origin` (403), **including bodiless DELETEs**. One scan at a time (409). A semaphore caps per-device probes. CSV export neutralises formula cells.
+- `scanner.py`: `NetworkScanner.scan_stream()` is a generator; `scan()` wraps it. mDNS and SSDP run concurrently with discovery; per-device enrichment (ping, reverse DNS, NetBIOS, quick ports, UPnP description, HTTP title) runs in a shared pool, then `classify`.
+- `classify.py`: evidence-based device type with confidence and the reasons shown in the UI. Tune the `*_HINTS` tables, `SERVICE_NAMES`, `RISKY_PORTS`. Randomised (locally administered) MACs get no vendor lookup.
+- `probes.py` (mDNS/SSDP/NetBIOS/HTTP, stdlib only), `fingerprint.py` (ping, rDNS, port scan), `netinfo.py` (own IP/MAC/gateway/range), `db.py` (SQLite history keyed by MAC; the first ever scan is the baseline, so nothing is flagged new).
+- Anything coming from a LAN device (names, banners, titles) is untrusted: the frontend only ever uses `textContent`.
+
+**Frontend (`frontend/`)**: plain HTML/CSS/ES modules, no build step, no CDN. `app.js` holds state and rendering (rAF-batched), `js/api.js` (typed `ApiError` kinds, SSE over `fetch` so 409/422 messages survive), `js/util.js` (`h()` DOM builder, icons), `js/donut.js` (SVG donut, stable colour per device type). `ui/` holds Button, Toggle and Switch **copied from `ui_library`**: `xu-tokens.css` and `xu-components.css` are verbatim extracts, `xu-utilities.css` is hand-written plain CSS replacing the Tailwind `xu:` classes and declares the cascade layer order (link it first), `xu.js` reproduces behaviour (`XU.setLoading`, `data-xu-toggle`). Keep app styles out of bare `button`/`input` selectors: unlayered rules beat the layered component CSS. Re-sync the copies from `ui_library` by hand if the originals change.
+
+## Open items
+
+`TODO.md` lists what was never verified in a browser, known limitations and unbuilt ideas. Read it before starting new work and keep it current.
+
+## Tests
+
+`tests/` uses pytest; `conftest.py` points `SCANNER_DB` at a temp file before the app is imported. API tests use `TestClient(base_url="http://localhost:8000")` so the Host allow-list is satisfied. Probe tests spin up a tiny local HTTP server. The browser UI has no automated tests; it was verified by hand.

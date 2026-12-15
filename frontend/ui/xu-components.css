@@ -1,0 +1,354 @@
+/* Copied from ui_library (src/styles/components.css): Button, Switch, Toggle/ToggleGroup, bars loader, focus ring. */
+@layer xu-components {
+  /* One focus ring for everything, visible in light, dark and glass */
+  .xu-focus:focus-visible,
+  .xu-focus-within:has(:focus-visible) {
+    outline: 2px solid var(--xu-accent);
+    outline-offset: 2px;
+  }
+
+  .xu-sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+}
+/* ───────────── Buttons: Precision Capsule ───────────── */
+@layer xu-components {
+  button.xu-btn {
+    --a: var(--xu-accent);
+    --a-solid: var(--xu-accent-solid);
+    --a-solid-h: var(--xu-accent-solid-hover);
+    --a-fg: var(--xu-accent-solid-fg);
+    --a-soft: var(--xu-accent-soft);
+    --bg: transparent;
+    --bg-h: transparent;
+    --bd: transparent;
+    --bd-h: transparent;
+    --fg: var(--xu-fg);
+    --fg-h: var(--fg);
+    --sh: none;
+    --sh-h: none;
+    position: relative;
+    isolation: isolate;
+    border-radius: 9999px;
+    font-weight: 550;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    box-shadow: var(--sh);
+    transition:
+      background-color 150ms var(--xu-ease),
+      border-color 150ms var(--xu-ease),
+      color 150ms var(--xu-ease),
+      box-shadow 180ms var(--xu-ease),
+      transform 220ms var(--xu-ease-spring);
+  }
+
+  .xu-btn[data-variant="solid"] {
+    --bg: var(--a-solid);
+    --bg-h: var(--a-solid-h);
+    --fg: var(--a-fg);
+    --fg-h: var(--a-fg);
+    --sh-h: 0 0 0 3px var(--a-soft);
+  }
+  .xu-btn[data-variant="soft"] {
+    --bg: var(--a-soft);
+    --bg-h: light-dark(color-mix(in oklab, var(--a) 15%, transparent), color-mix(in oklab, var(--a) 21%, transparent));
+    --bd: transparent;
+    --bd-h: color-mix(in oklab, var(--a) 34%, transparent);
+    --fg: var(--a);
+    --fg-h: var(--a);
+  }
+  .xu-btn[data-variant="outline"] {
+    --bg: light-dark(#ffffff, #17171a);
+    --bg-h: var(--a-soft);
+    --bd: color-mix(in oklab, var(--a) 32%, var(--xu-border-strong));
+    --bd-h: var(--a);
+    --fg: var(--xu-fg);
+    --fg-h: var(--a);
+  }
+  .xu-btn[data-variant="ghost"] {
+    --bg-h: light-dark(rgb(20 20 19 / 0.06), rgb(255 255 255 / 0.08));
+    --fg: var(--xu-fg);
+    --fg-h: var(--xu-fg);
+  }
+
+  /* Glass surface adaptation for outline/soft buttons */
+  [data-xu-glass="true"] .xu-btn[data-variant="outline"] {
+    --bg: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+    --bg-h: var(--a-soft);
+  }
+  [data-xu-glass="true"] [data-xu-theme="dark"] [data-xu-theme="light"].xu-btn[data-variant="outline"] {
+    --bg: rgb(255 255 255 / 0.92);
+  }
+  [data-xu-glass="true"] [data-xu-theme="light"] [data-xu-theme="dark"].xu-btn[data-variant="outline"] {
+    --bg: rgb(23 23 26 / 0.92);
+  }
+  [data-xu-glass="true"] .xu-btn:is([data-variant="outline"], [data-variant="soft"]) {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .xu-btn[data-danger] {
+    --a: var(--xu-danger);
+    --a-solid: var(--xu-danger-solid);
+    --a-solid-h: var(--xu-danger-solid-hover);
+    --a-fg: var(--xu-danger-fg);
+    --a-soft: color-mix(in oklab, var(--xu-danger) 12%, transparent);
+  }
+  .xu-btn[data-danger][data-variant="outline"] {
+    --fg: var(--xu-danger);
+    --bd: color-mix(in oklab, var(--xu-danger) 42%, var(--xu-border));
+  }
+  .xu-btn[data-danger][data-variant="ghost"] {
+    --fg: var(--xu-danger);
+    --fg-h: var(--xu-danger);
+    --bg-h: color-mix(in oklab, var(--xu-danger) 12%, transparent);
+  }
+
+  .xu-btn:hover:not(:disabled):not([aria-busy="true"]) {
+    background: var(--bg-h);
+    border-color: var(--bd-h);
+    box-shadow: var(--sh-h);
+    color: var(--fg-h);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .xu-btn:active:not(:disabled):not([aria-busy="true"]) { transform: scale(0.96); }
+  }
+
+  @media (forced-colors: active) {
+    .xu-btn { border: 1px solid ButtonText; }
+  }
+}
+
+/* ───────────── Switch: precision physical track with ON / OFF, plus slant & round ─────────────
+   The real <input role="switch"> covers the whole control (keyboard, focus ring, hit area). */
+@layer xu-components {
+  .xu-sw {
+    --w: 4.375rem; --h: 1.75rem; --fs: 0.625rem; --skew: -16deg; --pad: 3px;
+    position: relative; display: inline-flex; flex: none; width: var(--w); height: var(--h);
+  }
+  .xu-sw[data-size="sm"] { --w: 3.625rem; --h: 1.5rem; --fs: 0.5625rem; }
+  .xu-sw[data-size="lg"] { --w: 5.25rem; --h: 2.125rem; --fs: 0.75rem; --pad: 4px; }
+
+  .xu-sw > input {
+    position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0;
+    appearance: none; background: transparent; border: 0; border-radius: var(--rt, 8px); cursor: inherit;
+  }
+  .xu-sw > input:focus-visible { outline: none; }
+  .xu-sw-track {
+    position: absolute; inset: 0; border-radius: var(--rt, 8px); transform: skewX(var(--skew));
+    background: light-dark(#e3e3df, #232327);
+    box-shadow:
+      inset 0 1px 2px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.45)),
+      inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
+    transition: background-color 180ms var(--xu-ease), box-shadow 180ms var(--xu-ease);
+  }
+  .xu-sw-track-fx,
+  .xu-sw-thumb-core { display: none; pointer-events: none; }
+  .xu-sw > input:hover:not(:disabled):not(:checked) ~ .xu-sw-track {
+    background: light-dark(#d8d8d2, #2b2b30);
+    box-shadow:
+      inset 0 1px 2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.48)),
+      inset 0 0 0 1px var(--xu-border-strong);
+  }
+  .xu-sw > input:checked ~ .xu-sw-track {
+    background: var(--xu-accent-solid);
+    box-shadow:
+      inset 0 1px 0 var(--xu-btn-edge),
+      inset 0 0 0 1px color-mix(in oklab, var(--xu-accent-solid) 76%, black);
+  }
+  .xu-sw > input:checked:hover:not(:disabled) ~ .xu-sw-track {
+    background: var(--xu-accent-solid-hover);
+  }
+
+  .xu-sw-label {
+    position: absolute; top: 0; bottom: 0; z-index: 1; display: flex; width: 50%; align-items: center; justify-content: center;
+    font-size: var(--fs); font-weight: 700; letter-spacing: 0.07em; line-height: 1; pointer-events: none; user-select: none;
+    transition: opacity 160ms var(--xu-ease);
+  }
+  .xu-sw-on { left: 0; color: var(--xu-accent-solid-fg); opacity: 0; padding-right: 2px; }
+  .xu-sw-off { right: 0; color: var(--xu-muted); opacity: 1; padding-left: 2px; }
+  .xu-sw > input:checked ~ .xu-sw-on { opacity: 1; }
+  .xu-sw > input:checked ~ .xu-sw-off { opacity: 0; }
+
+  .xu-sw-thumb {
+    position: absolute; z-index: 2; top: var(--pad); bottom: var(--pad); left: var(--pad); width: calc(50% - var(--pad));
+    border-radius: var(--rh, 5px); transform: skewX(var(--skew)); translate: 0 0; rotate: 0deg; scale: 1;
+    background: light-dark(#ffffff, #f3f3f5);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.24), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+    transition: translate 220ms var(--xu-ease-spring), scale 120ms var(--xu-ease), background-color 160ms var(--xu-ease), box-shadow 160ms var(--xu-ease);
+  }
+  .xu-sw > input:checked ~ .xu-sw-thumb {
+    translate: 100% 0;
+    background: var(--xu-sw-thumb-checked);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+  }
+  .xu-sw > input:active:not(:disabled) ~ .xu-sw-thumb {
+    scale: 0.94 0.96;
+  }
+
+  /* Classic rounded switch, opt-in with shape="round" (no labels). */
+  .xu-sw[data-shape="round"] { --w: 2.75rem; --h: 1.5rem; --skew: 0deg; --pad: 2.5px; }
+  .xu-sw[data-shape="round"][data-size="sm"] { --w: 2.25rem; --h: 1.25rem; --pad: 2px; }
+  .xu-sw[data-shape="round"][data-size="lg"] { --w: 3.5rem; --h: 2rem; --pad: 3px; }
+  .xu-sw[data-shape="round"] > input,
+  .xu-sw[data-shape="round"] .xu-sw-track,
+  .xu-sw[data-shape="round"] .xu-sw-thumb { border-radius: 9999px; }
+  .xu-sw[data-shape="round"] .xu-sw-thumb { width: calc(var(--h) - var(--pad) * 2); }
+  .xu-sw[data-shape="round"] > input:checked ~ .xu-sw-thumb { translate: calc(var(--w) - var(--h)) 0; }
+  .xu-sw[data-shape="round"] .xu-sw-label { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xu-sw-track, .xu-sw-thumb, .xu-sw-label { transition: none; }
+  }
+  @media (forced-colors: active) {
+    .xu-sw-track { border: 1px solid ButtonText; }
+    .xu-sw > input:checked ~ .xu-sw-track { background: Highlight; }
+    .xu-sw-thumb { background: ButtonText; }
+  }
+}
+@layer xu-components {
+  .xu-bars { display: inline-flex; align-items: center; gap: 0.16em; width: 1.35em; height: 1em; flex: none; }
+  .xu-bars > i { flex: 1; height: 100%; background: currentColor; border-radius: 0.12em; transform: scaleY(0.38); opacity: 0.5; animation: xu-bar 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  .xu-bars > i:nth-child(2) { animation-delay: 0.14s; }
+  .xu-bars > i:nth-child(3) { animation-delay: 0.28s; }
+  @keyframes xu-bar { 0%, 70%, 100% { transform: scaleY(0.38); opacity: 0.5; } 30% { transform: scaleY(1); opacity: 1; } }
+}
+/* Switch, refined (default): clean pill track, physical thumb with etched status notch.
+   `labels={false}` makes it a compact switch without ON / OFF text. */
+@layer xu-components {
+  .xu-sw[data-shape="refined"] { --skew: 0deg; --rt: 9999px; --rh: 9999px; }
+  .xu-sw[data-shape="refined"] .xu-sw-label { font-weight: 700; letter-spacing: 0.07em; }
+  .xu-sw[data-shape="refined"] .xu-sw-thumb::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 40%;
+    transform: translate(-50%, -50%) scaleY(0.8);
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--xu-muted) 42%, transparent);
+    transition: background-color 180ms var(--xu-ease), transform 220ms var(--xu-ease-spring);
+  }
+  .xu-sw[data-shape="refined"] > input:checked ~ .xu-sw-thumb::after {
+    background: var(--xu-accent-solid);
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+
+  .xu-sw[data-labels="false"] { --w: 3rem; }
+  .xu-sw[data-labels="false"][data-size="sm"] { --w: 2.5rem; }
+  .xu-sw[data-labels="false"][data-size="lg"] { --w: 3.75rem; }
+  .xu-sw[data-labels="false"] .xu-sw-label { display: none; }
+  .xu-sw[data-labels="false"] .xu-sw-thumb { width: calc(var(--h) - var(--pad) * 2); }
+  .xu-sw[data-labels="false"] > input:checked ~ .xu-sw-thumb { translate: calc(var(--w) - var(--h)) 0; }
+}
+/* ───────────── Toggle buttons & ToggleGroup ─────────────
+   Physical keycap rest state that engages cleanly with accent on press. */
+@layer xu-components {
+  button.xu-tgl {
+    position: relative;
+    isolation: isolate;
+    color: var(--xu-fg);
+    background: light-dark(#ffffff, #17171a);
+    border: 1px solid var(--xu-border);
+    box-shadow:
+      0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.34)),
+      inset 0 -1px 0 light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.25)),
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.05));
+    transition:
+      background-color 140ms var(--xu-ease),
+      border-color 140ms var(--xu-ease),
+      color 140ms var(--xu-ease),
+      box-shadow 140ms var(--xu-ease),
+      transform 110ms var(--xu-ease);
+  }
+  button.xu-tgl:hover:not(:disabled) {
+    background: var(--xu-surface-2);
+    border-color: var(--xu-border-strong);
+  }
+  button.xu-tgl[data-variant="soft"] {
+    background: var(--xu-surface-2);
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--xu-muted);
+  }
+  button.xu-tgl[data-variant="soft"]:hover:not(:disabled) {
+    color: var(--xu-fg);
+    background: light-dark(rgb(20 20 19 / 0.07), rgb(255 255 255 / 0.08));
+  }
+
+  /* Pressed state */
+  button.xu-tgl[aria-pressed="true"] {
+    background: var(--xu-accent-solid);
+    border-color: color-mix(in oklab, var(--xu-accent-solid) 78%, black);
+    color: var(--xu-accent-solid-fg);
+    box-shadow:
+      inset 0 1px 0 var(--xu-btn-edge),
+      0 1px 2px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  }
+  button.xu-tgl[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--xu-accent-solid-hover);
+  }
+  button.xu-tgl[data-variant="soft"][aria-pressed="true"] {
+    background: var(--xu-accent-soft);
+    border-color: color-mix(in oklab, var(--xu-accent) 28%, transparent);
+    color: var(--xu-accent);
+    box-shadow: none;
+  }
+  button.xu-tgl[data-variant="soft"][aria-pressed="true"]:hover:not(:disabled) {
+    background: light-dark(color-mix(in oklab, var(--xu-accent) 15%, transparent), color-mix(in oklab, var(--xu-accent) 21%, transparent));
+  }
+
+  /* Inside ToggleGroup: sit inside a shared tray so unpressed items are clean and quiet */
+  .xu-tgl-group button.xu-tgl:not([aria-pressed="true"]) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--xu-muted);
+  }
+  .xu-tgl-group button.xu-tgl:not([aria-pressed="true"]):hover:not(:disabled) {
+    color: var(--xu-fg);
+    background: light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.06));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button.xu-tgl:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+  }
+}
+@layer xu-components {
+  /* Switch: heavier spring on the thumb, a glow when on, a gentle lift on hover and a squash on press. */
+  .xu-sw-track {
+    transition: background-color 240ms var(--xu-ease), box-shadow 240ms var(--xu-ease), backdrop-filter 240ms var(--xu-ease);
+  }
+  .xu-sw-thumb {
+    transition: translate 340ms cubic-bezier(.34, 1.45, .5, 1), scale 160ms var(--xu-ease), background-color 200ms var(--xu-ease), box-shadow 240ms var(--xu-ease);
+  }
+  .xu-sw > input:checked ~ .xu-sw-track {
+    box-shadow:
+      inset 0 1px 0 var(--xu-btn-edge),
+      inset 0 0 0 1px color-mix(in oklab, var(--xu-accent-solid) 76%, black),
+      0 4px 14px -6px color-mix(in oklab, var(--xu-accent-solid) 70%, transparent);
+  }
+  .xu-sw > input:hover:not(:disabled) ~ .xu-sw-thumb { scale: 1.04; }
+  .xu-sw > input:active:not(:disabled) ~ .xu-sw-thumb { scale: 1.1 0.92; }
+  .xu-sw > input:focus-visible ~ .xu-sw-track { outline: 2px solid var(--xu-accent); outline-offset: 2px; }
+
+  /* Toggle buttons: pressed items glow softly; unpressed ones ease in and out instead of snapping. */
+  button.xu-tgl { transition-duration: 200ms; transition-timing-function: var(--xu-ease); }
+  button.xu-tgl[aria-pressed="true"]:not([data-variant="soft"]) {
+    box-shadow:
+      inset 0 1px 0 var(--xu-btn-edge),
+      0 1px 2px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42)),
+      0 6px 14px -8px color-mix(in oklab, var(--xu-accent-solid) 75%, transparent);
+  }
+  .xu-tgl-group { transition: background-color 200ms var(--xu-ease), border-color 200ms var(--xu-ease); }
+  [data-xu-glass="true"] button.xu-tgl:not([aria-pressed="true"]):not([data-variant="soft"]) {
+    background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xu-sw-track, .xu-sw-thumb, button.xu-tgl, .xu-tgl-group { transition: none !important; }
+  }
+}

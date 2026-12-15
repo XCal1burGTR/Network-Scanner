@@ -1,65 +1,155 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-xu-theme="light" data-xu-accent="blue">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>Network Scanner</title>
+    <script>
+        // Apply the saved (or OS) theme before first paint so there is no light flash in dark mode.
+        (function () {
+            var saved = localStorage.getItem('ns-theme');
+            var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-xu-theme', dark ? 'dark' : 'light');
+        })();
+    </script>
+    <!-- Button / Switch / Toggle copied from ui_library; xu-utilities.css must come first (declares the layer order) -->
+    <link rel="stylesheet" href="ui/xu-utilities.css">
+    <link rel="stylesheet" href="ui/xu-tokens.css">
+    <link rel="stylesheet" href="ui/xu-components.css">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
+    <a class="skip-link" href="#deviceTable">Skip to devices</a>
     <div class="container">
-        <header>
-            <h1>Network Scanner</h1>
-            <p>Discover devices connected to your network</p>
+        <header class="top">
+            <div>
+                <h1>Network Scanner</h1>
+                <p class="subtitle">See every device on your network, who they are, and when they join.</p>
+            </div>
+            <button id="themeToggle" class="xu-tgl xu-focus" data-variant="outline" data-size="sm" aria-pressed="false" data-xu-toggle>Dark mode</button>
         </header>
 
-        <div class="controls">
-            <input type="text" id="ipRange" placeholder="Leave empty to auto-detect network">
-            <button id="scanBtn" onclick="startScan()">Scan Network</button>
+        <section class="panel controls" aria-label="Scan controls">
+            <form id="scanForm" class="scan-row" novalidate>
+                <div class="field">
+                    <label for="ipRange">Network range</label>
+                    <input type="text" id="ipRange" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="rangeHelp rangeError" placeholder="Auto-detect (for example 192.168.1.0/24)">
+                    <p id="rangeHelp" class="hint">Leave empty to scan your own network. Private ranges up to /22 only.</p>
+                    <p id="rangeError" class="field-error hidden" role="alert"></p>
+                </div>
+                <div class="actions">
+                    <button id="scanBtn" type="submit" class="xu-btn xu-focus" data-variant="solid">Scan network</button>
+                    <button id="stopBtn" type="button" class="xu-btn xu-focus hidden" data-variant="outline">Stop</button>
+                </div>
+            </form>
+
+            <div class="options">
+                <label class="xu-sw-field">
+                    <span class="xu-sw" data-shape="refined" data-size="md" data-labels="true">
+                        <input type="checkbox" role="switch" id="autoRefresh" class="xu-focus">
+                        <span class="xu-sw-track" aria-hidden="true"><span class="xu-sw-track-fx"></span></span>
+                        <span class="xu-sw-label xu-sw-on" aria-hidden="true">ON</span>
+                        <span class="xu-sw-label xu-sw-off" aria-hidden="true">OFF</span>
+                        <span class="xu-sw-thumb" aria-hidden="true"><span class="xu-sw-thumb-core"></span></span>
+                    </span>
+                    <span class="xu-sw-text"><b>Auto-refresh</b><small>Rescan every 30 seconds while this tab is open</small></span>
+                </label>
+                <label class="xu-sw-field">
+                    <span class="xu-sw" data-shape="refined" data-size="md" data-labels="true">
+                        <input type="checkbox" role="switch" id="showOffline" class="xu-focus" checked>
+                        <span class="xu-sw-track" aria-hidden="true"><span class="xu-sw-track-fx"></span></span>
+                        <span class="xu-sw-label xu-sw-on" aria-hidden="true">ON</span>
+                        <span class="xu-sw-label xu-sw-off" aria-hidden="true">OFF</span>
+                        <span class="xu-sw-thumb" aria-hidden="true"><span class="xu-sw-thumb-core"></span></span>
+                    </span>
+                    <span class="xu-sw-text"><b>Show offline devices</b><small>Devices seen before that did not answer</small></span>
+                </label>
+            </div>
+        </section>
+
+        <div id="progress" class="progress hidden" role="status" aria-live="polite">
+            <div class="progress-text"><span id="progressText">Scanning…</span><span id="progressTime" class="muted"></span></div>
+            <div class="bar" aria-hidden="true"><i id="progressBar"></i></div>
         </div>
 
-        <div id="loading" class="hidden">
-            <div class="scanning-animation">
-                <div class="radar"></div>
-                <p>Scanning network... Please wait.</p>
-            </div>
-        </div>
+        <div id="banners" class="banners"></div>
 
-        <div id="results" class="hidden">
-            <div class="stats-container">
-                <div class="stat-card">
-                    <h3>Total Devices</h3>
-                    <p id="totalDevices">0</p>
+        <section id="summary" class="summary hidden" aria-label="Summary">
+            <div class="stats">
+                <div class="stat"><span class="stat-label">Devices</span><b id="statTotal">0</b></div>
+                <div class="stat"><span class="stat-label">Online</span><b id="statOnline">0</b></div>
+                <div class="stat"><span class="stat-label">New</span><b id="statNew">0</b></div>
+                <div class="stat"><span class="stat-label">Unidentified</span><b id="statUnknown">0</b></div>
+            </div>
+            <div class="chart-card">
+                <div id="donut" class="donut" role="img" aria-label="Devices by type"></div>
+                <ul id="legend" class="legend"></ul>
+            </div>
+            <p id="netFacts" class="net-facts muted"></p>
+        </section>
+
+        <section id="listSection" class="list-section hidden" aria-label="Devices">
+            <div class="toolbar">
+                <div class="search">
+                    <label for="search" class="sr-only">Search devices</label>
+                    <input type="search" id="search" placeholder="Search name, IP, MAC, vendor…" autocomplete="off">
                 </div>
-                <div class="chart-container">
-                    <canvas id="vendorChart"></canvas>
+                <div id="filters" class="xu-tgl-group" role="group" aria-label="Filter devices">
+                    <button type="button" class="xu-tgl xu-focus" data-filter="all" data-size="md" aria-pressed="true">All</button>
+                    <button type="button" class="xu-tgl xu-focus" data-filter="online" data-size="md" aria-pressed="false">Online</button>
+                    <button type="button" class="xu-tgl xu-focus" data-filter="offline" data-size="md" aria-pressed="false">Offline</button>
+                    <button type="button" class="xu-tgl xu-focus" data-filter="new" data-size="md" aria-pressed="false">New</button>
+                    <button type="button" class="xu-tgl xu-focus" data-filter="unknown" data-size="md" aria-pressed="false">Unidentified</button>
+                </div>
+                <div class="export">
+                    <button type="button" class="xu-btn xu-focus" data-variant="ghost" data-size="sm" data-export="csv" aria-label="Download devices as CSV">CSV</button>
+                    <button type="button" class="xu-btn xu-focus" data-variant="ghost" data-size="sm" data-export="json" aria-label="Download devices as JSON">JSON</button>
                 </div>
             </div>
+            <p id="shownCount" class="shown-count" aria-live="polite"></p>
 
-            <div class="table-container">
-                <table>
+            <div class="table-wrap">
+                <table id="deviceTable">
+                    <caption class="sr-only">Devices on your network</caption>
                     <thead>
                         <tr>
-                            <th>IP Address</th>
-                            <th>MAC Address</th>
-                            <th>Hostname</th>
-                            <th>Vendor</th>
-                            <th>Type</th>
-                            <th>OS</th>
+                            <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="name">Device</button></th>
+                            <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="ip">IP address</button></th>
+                            <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="type">Type</button></th>
+                            <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="status">Status</button></th>
+                            <th scope="col">Recent scans</th>
                         </tr>
                     </thead>
-                    <tbody id="deviceList">
-                        <!-- Devices will be populated here -->
-                    </tbody>
+                    <tbody id="deviceList"></tbody>
                 </table>
             </div>
-        </div>
+            <div id="emptyFiltered" class="empty hidden">
+                <h2>No devices match</h2>
+                <p id="emptyFilteredText"></p>
+                <button type="button" id="clearFilters" class="xu-btn xu-focus" data-variant="outline">Clear search and filters</button>
+            </div>
+        </section>
+
+        <section id="emptyFirst" class="panel empty hidden">
+            <h2>Find out who is on your network</h2>
+            <p>Run your first scan to list every device, name it, and get told when something new joins.</p>
+            <p class="muted">Takes about 5 seconds. Nothing leaves your computer.</p>
+        </section>
+
+        <p id="footnote" class="footnote muted"></p>
     </div>
-    <script src="app.js"></script>
+
+    <dialog id="drawer" class="drawer" aria-labelledby="drawerTitle">
+        <div class="drawer-inner" id="drawerBody"></div>
+    </dialog>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+    <script src="ui/xu.js"></script>
+    <script type="module" src="app.js"></script>
 </body>
 
 </html>

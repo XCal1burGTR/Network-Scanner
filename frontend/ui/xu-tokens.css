@@ -1,0 +1,215 @@
+/* Copied from ui_library (src/styles/tokens.css, lines 14-227): design tokens. Theme/accent are set via data-xu-theme / data-xu-accent on <html>. */
+@layer xu-tokens {
+  :root,
+  [data-xu-theme="light"],
+  [data-xu-theme="dark"],
+  [data-xu-theme="system"] {
+    /* Studio neutrals: warm alabaster paper in light, true matte carbon in dark */
+    --xu-bg: light-dark(#f8f8f7, #0b0b0c);
+    --xu-surface: light-dark(#ffffff, #131315);
+    --xu-surface-2: light-dark(#f1f1ef, #1c1c1f);
+    --xu-fg: light-dark(#141413, #ededef);
+    --xu-muted: light-dark(#656560, #9a9aa0);
+    --xu-border: light-dark(#e5e5e1, #262629);
+    --xu-border-strong: light-dark(#d0d0ca, #3a3a3f);
+    --xu-field: light-dark(#ffffff, #0f0f11);
+    --xu-ring: var(--xu-accent);
+    --xu-overlay: light-dark(rgb(18 18 17 / 0.42), rgb(0 0 0 / 0.68));
+
+    /* Scrollbars follow the theme AND the accent */
+    --xu-scroll-thumb: color-mix(in oklab, var(--xu-muted) 42%, transparent);
+    --xu-scroll-thumb-hover: color-mix(in oklab, var(--xu-accent) 65%, transparent);
+    --xu-shimmer: light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.06));
+
+    /* Motion */
+    --xu-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --xu-ease-spring: cubic-bezier(0.34, 1.32, 0.5, 1);
+
+    /* Semantic text/border/icon tokens (4.5:1+ against --xu-surface in light & dark) */
+    --xu-info: light-dark(#1d53c9, #6ea3fb);
+    --xu-success: light-dark(#146e3b, #4cc986);
+    --xu-warning: light-dark(#914805, #f2b238);
+    --xu-danger: light-dark(#b32020, #f47272);
+
+    /* Semantic solid fill tokens (4.5:1+ with paired -fg in both light & dark) */
+    --xu-info-solid: light-dark(#1e56d1, #2660de);
+    --xu-info-fg: #ffffff;
+    --xu-success-solid: light-dark(#15723e, #177d44);
+    --xu-success-fg: #ffffff;
+    --xu-warning-solid: light-dark(#a65408, #eba526);
+    --xu-warning-fg: light-dark(#ffffff, #171003);
+    --xu-danger-solid: light-dark(#c92a2a, #d13232);
+    --xu-danger-solid-hover: light-dark(#a82020, #b82525);
+    --xu-danger-fg: #ffffff;
+
+    /* Grounded physical elevation (no neon fog) */
+    --xu-shadow-c: light-dark(rgb(20 20 18 / 0.07), rgb(0 0 0 / 0.5));
+    --xu-shadow-a: light-dark(rgb(20 20 18 / 0.04), rgb(0 0 0 / 0.3));
+    --xu-shadow-rim: light-dark(rgb(255 255 255 / 0), rgb(255 255 255 / 0.055));
+    --xu-shadow-sm: 0 1px 2px var(--xu-shadow-c), inset 0 1px 0 var(--xu-shadow-rim);
+    --xu-shadow-md: 0 2px 6px -1px var(--xu-shadow-a), 0 10px 24px -8px var(--xu-shadow-c), inset 0 1px 0 var(--xu-shadow-rim);
+    --xu-shadow-lg: 0 6px 16px -4px var(--xu-shadow-a), 0 24px 48px -12px var(--xu-shadow-c), inset 0 1px 0 var(--xu-shadow-rim);
+
+    /* Glass material — crisp architectural translucency in both light & dark */
+    --xu-glass-bg: light-dark(rgb(255 255 255 / 0.56), rgb(26 26 31 / 0.5));
+    --xu-glass-border: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.13));
+    --xu-glass-field: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.07));
+    --xu-glass-edge: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.16));
+
+    /* Effective surface: solid by default, glassy when glass=true */
+    --xu-s-bg: var(--xu-surface);
+    --xu-s-border: var(--xu-border);
+    --xu-s-field: var(--xu-field);
+    --xu-s-edge: transparent;
+    --xu-s-blur: 0px;
+    --xu-s-sat: 100%;
+  }
+
+  /* Re-specify inherited color properties when color-scheme flips on nested scopes so light-dark() re-evaluates. */
+  :root,
+  [data-xu-theme="system"] {
+    color-scheme: light dark;
+    color: var(--xu-fg);
+    accent-color: var(--xu-accent);
+  }
+  [data-xu-theme="light"] {
+    color-scheme: light;
+    color: var(--xu-fg);
+    accent-color: var(--xu-accent);
+  }
+  [data-xu-theme="dark"] {
+    color-scheme: dark;
+    color: var(--xu-fg);
+    accent-color: var(--xu-accent);
+  }
+
+  [data-xu-glass="true"],
+  [data-xu-glass="true"] [data-xu-theme] {
+    --xu-s-bg: var(--xu-glass-bg);
+    --xu-s-border: var(--xu-glass-border);
+    --xu-s-field: var(--xu-glass-field);
+    --xu-s-edge: var(--xu-glass-edge);
+    --xu-s-blur: 26px;
+    --xu-s-sat: 175%;
+  }
+  /* Nested opposite-mode surfaces over a frosted backdrop stay dense enough for crisp text contrast. */
+  [data-xu-glass="true"] [data-xu-theme="light"] [data-xu-theme="dark"] {
+    --xu-s-bg: rgb(19 19 21 / 0.92);
+    --xu-s-border: rgb(255 255 255 / 0.16);
+    --xu-s-field: rgb(255 255 255 / 0.08);
+  }
+  [data-xu-glass="true"] [data-xu-theme="dark"] [data-xu-theme="light"] {
+    --xu-s-bg: rgb(255 255 255 / 0.92);
+    --xu-s-border: rgb(20 20 18 / 0.12);
+    --xu-s-field: rgb(255 255 255 / 0.85);
+  }
+  [data-xu-glass="false"],
+  [data-xu-glass="true"] [data-xu-glass="false"],
+  [data-xu-glass="false"] [data-xu-theme] {
+    --xu-s-bg: var(--xu-surface);
+    --xu-s-border: var(--xu-border);
+    --xu-s-field: var(--xu-field);
+    --xu-s-edge: transparent;
+    --xu-s-blur: 0px;
+    --xu-s-sat: 100%;
+  }
+
+  /* Curated editorial accents — channel pairs re-evaluate cleanly whenever theme OR accent changes.
+     --xu-accent        = accessible foreground/border/ring accent (4.5:1+ on surface in light & dark)
+     --xu-accent-solid  = rich saturated fill for buttons, switches, active pills (4.5:1+ with -solid-fg) */
+  :root,
+  [data-xu-accent="purple"] {
+    --xu-ac-l: #5638c7; --xu-ac-d: #a494f9;
+    --xu-ach-l: #4429ad; --xu-ach-d: #bdb0fc;
+    --xu-acs-l: #5b3dd1; --xu-acs-d: #6145d6;
+    --xu-acsh-l: #4b30b8; --xu-acsh-d: #7054e6;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #ffffff;
+    --xu-acsoft-l: rgb(86 56 199 / 0.09); --xu-acsoft-d: rgb(164 148 249 / 0.14);
+    --xu-acbtn-l: rgb(255 255 255 / 0.2); --xu-acbtn-d: rgb(255 255 255 / 0.16);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #ffffff;
+  }
+  [data-xu-accent="blue"] {
+    --xu-ac-l: #1d53c9; --xu-ac-d: #6ea3fb;
+    --xu-ach-l: #1641a3; --xu-ach-d: #94bbfd;
+    --xu-acs-l: #1e56d1; --xu-acs-d: #2660de;
+    --xu-acsh-l: #1744ab; --xu-acsh-d: #336ce8;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #ffffff;
+    --xu-acsoft-l: rgb(29 83 201 / 0.09); --xu-acsoft-d: rgb(110 163 251 / 0.14);
+    --xu-acbtn-l: rgb(255 255 255 / 0.2); --xu-acbtn-d: rgb(255 255 255 / 0.16);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #ffffff;
+  }
+  [data-xu-accent="teal"] {
+    --xu-ac-l: #0c6b6e; --xu-ac-d: #38d6cf;
+    --xu-ach-l: #095254; --xu-ach-d: #64e4de;
+    --xu-acs-l: #0d7477; --xu-acs-d: #0e7c7f;
+    --xu-acsh-l: #09595c; --xu-acsh-d: #128d91;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #ffffff;
+    --xu-acsoft-l: rgb(12 107 110 / 0.09); --xu-acsoft-d: rgb(56 214 207 / 0.14);
+    --xu-acbtn-l: rgb(255 255 255 / 0.18); --xu-acbtn-d: rgb(255 255 255 / 0.15);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #ffffff;
+  }
+  [data-xu-accent="green"] {
+    --xu-ac-l: #146e3b; --xu-ac-d: #4cc986;
+    --xu-ach-l: #0f562e; --xu-ach-d: #72dca2;
+    --xu-acs-l: #15723e; --xu-acs-d: #177d44;
+    --xu-acsh-l: #105930; --xu-acsh-d: #168346;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #ffffff;
+    --xu-acsoft-l: rgb(20 110 59 / 0.09); --xu-acsoft-d: rgb(76 201 134 / 0.13);
+    --xu-acbtn-l: rgb(255 255 255 / 0.18); --xu-acbtn-d: rgb(255 255 255 / 0.15);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #ffffff;
+  }
+  [data-xu-accent="orange"] {
+    --xu-ac-l: #b3400e; --xu-ac-d: #f29457;
+    --xu-ach-l: #8f320a; --xu-ach-d: #f6ad7d;
+    --xu-acs-l: #ba430f; --xu-acs-d: #c24813;
+    --xu-acsh-l: #96350a; --xu-acsh-d: #af3f0f;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #ffffff;
+    --xu-acsoft-l: rgb(179 64 14 / 0.09); --xu-acsoft-d: rgb(242 148 87 / 0.14);
+    --xu-acbtn-l: rgb(255 255 255 / 0.18); --xu-acbtn-d: rgb(255 255 255 / 0.15);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #ffffff;
+  }
+  [data-xu-accent="red"] {
+    --xu-ac-l: #c22727; --xu-ac-d: #f78383;
+    --xu-ach-l: #9e1d1d; --xu-ach-d: #f89595;
+    --xu-acs-l: #c92a2a; --xu-acs-d: #d13232;
+    --xu-acsh-l: #a82020; --xu-acsh-d: #be2929;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #ffffff;
+    --xu-acsoft-l: rgb(194 39 39 / 0.09); --xu-acsoft-d: rgb(244 114 114 / 0.14);
+    --xu-acbtn-l: rgb(255 255 255 / 0.18); --xu-acbtn-d: rgb(255 255 255 / 0.15);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #ffffff;
+  }
+  [data-xu-accent="pink"] {
+    --xu-ac-l: #be185d; --xu-ac-d: #f472b6;
+    --xu-ach-l: #9d174d; --xu-ach-d: #f9a8d4;
+    --xu-acs-l: #c81e64; --xu-acs-d: #d1236b;
+    --xu-acsh-l: #a61651; --xu-acsh-d: #ba1b5c;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #ffffff;
+    --xu-acsoft-l: rgb(190 24 93 / 0.09); --xu-acsoft-d: rgb(244 114 182 / 0.14);
+    --xu-acbtn-l: rgb(255 255 255 / 0.18); --xu-acbtn-d: rgb(255 255 255 / 0.15);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #ffffff;
+  }
+  [data-xu-accent="black"] {
+    --xu-ac-l: #141413; --xu-ac-d: #ededef;
+    --xu-ach-l: #2c2c2a; --xu-ach-d: #ffffff;
+    --xu-acs-l: #181817; --xu-acs-d: #ededef;
+    --xu-acsh-l: #2b2b29; --xu-acsh-d: #ffffff;
+    --xu-acfg-l: #ffffff; --xu-acfg-d: #111113;
+    --xu-acsoft-l: rgb(20 20 19 / 0.07); --xu-acsoft-d: rgb(237 237 239 / 0.1);
+    --xu-acbtn-l: rgb(255 255 255 / 0.14); --xu-acbtn-d: rgb(255 255 255 / 0.65);
+    --xu-acsw-l: #ffffff; --xu-acsw-d: #111113;
+  }
+
+  :root,
+  [data-xu-theme],
+  [data-xu-accent] {
+    --xu-accent: light-dark(var(--xu-ac-l), var(--xu-ac-d));
+    --xu-accent-hover: light-dark(var(--xu-ach-l), var(--xu-ach-d));
+    --xu-accent-solid: light-dark(var(--xu-acs-l), var(--xu-acs-d));
+    --xu-accent-solid-hover: light-dark(var(--xu-acsh-l), var(--xu-acsh-d));
+    --xu-accent-solid-fg: light-dark(var(--xu-acfg-l), var(--xu-acfg-d));
+    --xu-accent-fg: var(--xu-accent-solid-fg);
+    --xu-accent-soft: light-dark(var(--xu-acsoft-l), var(--xu-acsoft-d));
+    --xu-btn-edge: light-dark(var(--xu-acbtn-l), var(--xu-acbtn-d));
+    --xu-sw-thumb-checked: light-dark(var(--xu-acsw-l), var(--xu-acsw-d));
+  }
+}

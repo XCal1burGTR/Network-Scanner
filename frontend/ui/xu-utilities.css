@@ -1,0 +1,51 @@
+/*
+ * Plain-CSS stand-ins for the Tailwind `xu:` utility classes that ui_library's Button, Toggle and Switch
+ * components put on their markup (this app has no Tailwind). Link this file BEFORE the other xu-*.css files
+ * so the layer order below is established first.
+ */
+@layer xu-reset, xu-tokens, xu-components;
+
+/* Scoped reset (ui_library: components.css lines 9-14), below the component layer so components win. */
+@layer xu-reset {
+  [class*="xu-"] { box-sizing: border-box; }
+  button[class*="xu-"] { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; background: transparent; border: 0 solid transparent; padding: 0; text-align: inherit; }
+  input[class*="xu-"] { font: inherit; color: inherit; margin: 0; }
+}
+
+
+/* ---- Button (Button.tsx `base` + `sizes`) ---- */
+button.xu-btn, button.xu-tgl {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; user-select: none; cursor: pointer;
+}
+button.xu-btn:disabled, button.xu-tgl:disabled { cursor: not-allowed; opacity: 0.5; }
+button.xu-btn[aria-busy="true"] { cursor: progress; }
+button.xu-btn { height: 2.5rem; padding: 0 1.25rem; font-size: 0.875rem; }
+button.xu-btn[data-size="sm"] { height: 2.25rem; padding: 0 1rem; }
+button.xu-btn[data-size="lg"] { height: 3rem; padding: 0 1.75rem; font-size: 1rem; }
+@media (pointer: coarse) { button.xu-btn { min-height: 2.75rem; } }
+
+/* Loading: content stays in flow but invisible so the button never changes width (Button.tsx). */
+.xu-btn-content { display: inline-flex; align-items: center; gap: 0.5rem; }
+.xu-btn-content[hidden-for-loading] { visibility: hidden; }
+.xu-btn-loader { position: absolute; inset: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; }
+
+/* ---- Toggle (Toggle.tsx `sizes.md`) ---- */
+button.xu-tgl { height: 2.5rem; min-width: 2.5rem; padding: 0 0.875rem; font-size: 0.875rem; border-radius: 0.5rem; }
+button.xu-tgl[data-size="sm"] { height: 2.25rem; min-width: 2.25rem; padding: 0 0.75rem; border-radius: 0.4375rem; }
+
+/* ---- Switch (Switch.tsx label wrapper) ---- */
+.xu-sw-field { display: inline-flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; min-height: 1.75rem; }
+.xu-sw-field:has(input:disabled) { cursor: not-allowed; opacity: 0.5; }
+.xu-sw-text { display: flex; flex-direction: column; font-size: 0.875rem; line-height: 1.75rem; }
+.xu-sw-text > b { font-weight: 500; color: var(--xu-fg); }
+.xu-sw-text > small { font-size: inherit; color: var(--xu-muted); line-height: 1.25rem; }
+.xu-sw > input { cursor: inherit; }
+
+/* ---- ToggleGroup tray (Toggle.tsx ToggleGroup / groupSizes.md) ---- */
+.xu-tgl-group {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding: 0.25rem;
+  border-radius: 0.75rem; border: 1px solid var(--xu-border); background: color-mix(in oklab, var(--xu-surface-2) 80%, transparent);
+}
+.xu-tgl-group button.xu-tgl { height: 2rem; min-width: 2rem; padding: 0 0.75rem; border-radius: 0.4375rem; }
+@media (pointer: coarse) { .xu-tgl-group button.xu-tgl { height: 2.75rem; } }

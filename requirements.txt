@@ -1,0 +1,4 @@
+fastapi==0.168.1
+mac-vendor-lookup==0.1.15
+scapy==2.8.0
+uvicorn==0.57.0
